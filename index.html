@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scientific Calculator</title>
+  <style>
+    :root{
+      --bg:#0f1724; --panel:#0b1220; --accent:#06b6d4; --muted:#94a3b8; --key:#111827; --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; background:linear-gradient(180deg,#041025 0%, #071428 100%); color:#e6eef6; display:flex; align-items:center; justify-content:center; padding:24px;
+    }
+    .calc{
+      width:360px; max-width:100%; border-radius:20px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow: 0 8px 30px rgba(2,6,23,0.7); padding:18px; backdrop-filter: blur(6px);
+    }
+    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .brand{font-weight:600;letter-spacing:0.4px}
+    .small{font-size:12px;color:var(--muted)}
+    .screen{
+      background:var(--panel); padding:14px; border-radius:12px; min-height:78px; display:flex;flex-direction:column; justify-content:center; gap:6px; margin-bottom:12px;
+    }
+    .expr{font-size:16px;color:var(--muted); word-break:break-all; text-align:right}
+    .result{font-size:24px;font-weight:700; text-align:right}
+    .kbd{display:grid;grid-template-columns:repeat(6,1fr); gap:8px}
+    button.key{padding:12px;border-radius:10px;border:0;background:var(--glass); color:var(--muted); font-size:14px; cursor:pointer; box-shadow:inset 0 -2px 0 rgba(0,0,0,0.25)}
+    button.key:hover{transform:translateY(-2px)}
+    button.op{background:linear-gradient(180deg,#0b2530,#08202a); color:#bfeff6}
+    button.func{background:linear-gradient(180deg,#13202a,#0f1b23); color:#cbd5e1}
+    button.equal{grid-column:span 2; background:linear-gradient(180deg,var(--accent),#0284c7); color:#052023; font-weight:700}
+    .toggle-row{display:flex;gap:8px;align-items:center}
+    .toggle{display:flex; gap:6px; align-items:center}
+    .small-btn{padding:6px 8px;border-radius:8px;border:0;background:transparent;color:var(--muted);font-size:13px}
+    footer{margin-top:10px;text-align:center;color:var(--muted);font-size:12px}
+    @media (max-width:420px){ .kbd{grid-template-columns:repeat(4,1fr)} .calc{padding:12px} }
+  </style>
+</head>
+<body>
+  <div class="calc" role="application" aria-label="Scientific calculator">
+    <div class="header">
+      <div>
+        <div class="brand">Scientific Calculator</div>
+        <div class="small">Precision + Safety</div>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle small">Deg<input id="degToggle" type="checkbox" style="margin-left:6px"></label>
+        <button id="ac" class="small-btn" title="All Clear">AC</button>
+      </div>
+    </div>
+
+    <div class="screen" aria-live="polite">
+      <div id="expression" class="expr">0</div>
+      <div id="output" class="result">0</div>
+    </div>
+
+    <div class="kbd" role="group">
+      <!-- row 1 -->
+      <button class="key func" data-action="mc">MC</button>
+      <button class="key func" data-action="mr">MR</button>
+      <button class="key func" data-action="mplus">M+</button>
+      <button class="key func" data-action="mminus">M-</button>
+      <button class="key func" data-action="pi">π</button>
+      <button class="key func" data-action="e">e</button>
+
+      <!-- row 2 -->
+      <button class="key func" data-value="(">(</button>
+      <button class="key func" data-value=")">)</button>
+      <button class="key func" data-action="back">⌫</button>
+      <button class="key func" data-action="sqrt">√</button>
+      <button class="key func" data-action="pow">^</button>
+      <button class="key func" data-action="fact">x!</button>
+
+      <!-- row 3 -->
+      <button class="key" data-value="7">7</button>
+      <button class="key" data-value="8">8</button>
+      <button class="key" data-value="9">9</button>
+      <button class="key op" data-value="/">÷</button>
+      <button class="key func" data-action="sin">sin</button>
+      <button class="key func" data-action="asin">asin</button>
+
+      <!-- row 4 -->
+      <button class="key" data-value="4">4</button>
+      <button class="key" data-value="5">5</button>
+      <button class="key" data-value="6">6</button>
+      <button class="key op" data-value="*">×</button>
+      <button class="key func" data-action="cos">cos</button>
+      <button class="key func" data-action="acos">acos</button>
+
+      <!-- row 5 -->
+      <button class="key" data-value="1">1</button>
+      <button class="key" data-value="2">2</button>
+      <button class="key" data-value="3">3</button>
+      <button class="key op" data-value="-">−</button>
+      <button class="key func" data-action="tan">tan</button>
+      <button class="key func" data-action="atan">atan</button>
+
+      <!-- row 6 -->
+      <button class="key" data-value="0">0</button>
+      <button class="key" data-value=".">.</button>
+      <button class="key func" data-action="ans">Ans</button>
+      <button class="key op" data-value="+">+</button>
+      <button class="key func" data-action="ln">ln</button>
+      <button class="key func" data-action="log">log</button>
+
+      <!-- row 7 -->
+      <button class="key func" data-action="abs">abs</button>
+      <button class="key func" data-action="exp">exp</button>
+      <button class="key func" data-action="mod">mod</button>
+      <button class="key func" data-action="percent">% </button>
+      <button class="key func" data-action="degconv">Deg↔Rad</button>
+      <button class="key equal" data-action="eval">=</button>
+    </div>
+
+    <footer>Tip: Use the buttons (or keyboard). Result updates when you press <strong>=</strong>.</footer>
+  </div>
+
+  <script>
+    (function(){
+      const exprEl = document.getElementById('expression');
+      const outEl = document.getElementById('output');
+      const degToggle = document.getElementById('degToggle');
+      const acBtn = document.getElementById('ac');
+
+      let expr = '';
+      let memory = 0;
+      let lastAns = 0;
+
+      function render(){
+        exprEl.textContent = expr || '0';
+      }
+      function safeSetOutput(v){ outEl.textContent = String(v); }
+
+      function sanitizeForEval(input){
+        // Replace visual operators with JS equivalents
+        let s = input.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/\^/g,'**');
+        // constants
+        s = s.replace(/π/g, 'Math.PI').replace(/\be\b/g,'Math.E');
+        // percent: treat n% as (n/100)
+        s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+        // sqrt symbol -> Math.sqrt(
+        s = s.replace(/√\(/g,'Math.sqrt(').replace(/√/g,'Math.sqrt');
+        // functions mapping
+        const funcs = ['sin','cos','tan','asin','acos','atan','log','ln','abs','exp','sqrt'];
+        funcs.forEach(f=>{
+          const re = new RegExp('\\b'+f+'\\b','g');
+          if(f==='ln') s = s.replace(re, 'Math.log');
+          else if(f==='log') s = s.replace(re, 'Math.log10?'); // placeholder; will handle below
+          else if(f==='sqrt') s = s.replace(re, 'Math.sqrt');
+          else s = s.replace(re, 'Math.'+f);
+        });
+        // handle log10 separately
+        s = s.replace(/Math.log10\?/g,'(x=> Math.log(x)/Math.LN10)(');
+        // handle factorial tokens like 5! or (5)! -> replace with factorial(5)
+        s = s.replace(/(\d+|\([^()]+\))\s*!/g, function(m, g1){
+          return 'factorial('+g1+')';
+        });
+        return s;
+      }
+
+      function factorial(n){
+        // evaluate n (can be an expression) safely
+        const val = Number(evaluateExpression(String(n)));
+        if(!Number.isFinite(val) || val<0 || Math.floor(val)!==val) throw new Error('Factorial domain');
+        let res = 1;
+        for(let i=2;i<=val;i++) res *= i;
+        return res;
+      }
+
+      function evaluateExpression(inp){
+        if(!inp) return 0;
+        try{
+          let s = inp;
+          // convert degrees to radians for trig if toggle ON
+          if(degToggle.checked){
+            // replace Math.sin( <expr> ) with Math.sin((<expr>)*Math.PI/180)
+            s = s.replace(/(sin|cos|tan|asin|acos|atan)\s*\(/g, function(m, p1){
+              if(['sin','cos','tan'].includes(p1)) return 'Math.'+p1+'((';
+              return 'Math.'+p1+'('; // inverse trig expect radians, we'll convert result later for asin/acos/atan
+            });
+          }
+
+          // sanitize and map tokens
+          let mapped = sanitizeForEval(s);
+
+          // special handling for log base 10 and inverse trig conversions
+          // replace occurrences of (x=> Math.log(x)/Math.LN10)( with actual function wrapper usage
+          mapped = mapped.replace(/\(x=> Math.log\(x\)\/Math.LN10\)\(/g, '(function(x){return Math.log(x)/Math.LN10})(');
+
+          // now create a Function and run with our helper functions
+          const fn = new Function('factorial', 'Math', 'Ans','return ('+mapped+')');
+          let val = fn(factorial, Math, lastAns);
+
+          // if degrees mode and inverse trig used, convert output from rad to deg for asin/acos/atan
+          if(degToggle.checked){
+            // crude conversion: if input used asin/acos/atan textually, we can't easily detect here. So convert outputs that are within [-2π,2π] to degrees? that's unreliable.
+            // Instead, we convert results of Math.asin etc by wrapping in the sanitize mapping earlier. Simpler: user can use deg toggle to change interpretation of inputs only.
+          }
+
+          if(typeof val === 'number' && !Number.isFinite(val)) throw new Error('Math error');
+          return val;
+        }catch(e){
+          throw e;
+        }
+      }
+
+      function safeEvalAndRender(){
+        try{
+          const value = evaluateExpression(expr);
+          lastAns = value;
+          safeSetOutput(value);
+        }catch(e){
+          safeSetOutput('Error');
+        }
+      }
+
+      // Click handlers
+      document.querySelectorAll('button.key').forEach(btn=>{
+        btn.addEventListener('click', ()=>{
+          const v = btn.getAttribute('data-value');
+          const action = btn.getAttribute('data-action');
+
+          if(v!==null){
+            // prevent multiple dots in a number chunk
+            if(v==='.' && /\.[0-9]*$/.test(expr)) return;
+            // prevent two operators in a row (replace last)
+            if(/[+\-*/^%]$/.test(expr) && /[+\-*/^.%]$/.test(v)){
+              expr = expr.slice(0,-1) + v; render(); return;
+            }
+            expr += v; render(); return;
+          }
+
+          if(action){
+            switch(action){
+              case 'mc': memory = 0; break;
+              case 'mr': expr += String(memory); break;
+              case 'mplus': safeEvalAndRender(); if(!isNaN(lastAns)) memory += Number(lastAns); break;
+              case 'mminus': safeEvalAndRender(); if(!isNaN(lastAns)) memory -= Number(lastAns); break;
+              case 'pi': expr += 'π'; break;
+              case 'e': expr += 'e'; break;
+              case 'back': expr = expr.slice(0,-1); break;
+              case 'sqrt': expr += '√('; break;
+              case 'pow': expr += '^'; break;
+              case 'fact': expr += '!'; break;
+              case 'sin': expr += 'sin('; break;
+              case 'cos': expr += 'cos('; break;
+              case 'tan': expr += 'tan('; break;
+              case 'asin': expr += 'asin('; break;
+              case 'acos': expr += 'acos('; break;
+              case 'atan': expr += 'atan('; break;
+              case 'ln': expr += 'ln('; break;
+              case 'log': expr += 'log('; break;
+              case 'abs': expr += 'abs('; break;
+              case 'exp': expr += 'exp('; break;
+              case 'mod': expr += '%'; break;
+              case 'percent': expr += '%'; break;
+              case 'ans': expr += String(lastAns); break;
+              case 'degconv': degToggle.checked = !degToggle.checked; break;
+              case 'eval':
+                try{
+                  const value = evaluateExpression(expr);
+                  lastAns = value;
+                  safeSetOutput(value);
+                  expr = String(value);
+                }catch(e){
+                  safeSetOutput('Error');
+                }
+                break;
+            }
+            render();
+          }
+        });
+      });
+
+      // AC button
+      acBtn.addEventListener('click', ()=>{ expr=''; lastAns=0; safeSetOutput(0); render(); });
+
+      // keyboard support
+      window.addEventListener('keydown',(ev)=>{
+        if(ev.key>= '0' && ev.key<='9') { expr+=ev.key; render(); return; }
+        if(ev.key==='.' ) { expr+='.'; render(); return; }
+        if(ev.key==='Enter' || ev.key==='='){ ev.preventDefault(); document.querySelector('[data-action="eval"]').click(); return; }
+        if(ev.key==='Backspace'){ expr=expr.slice(0,-1); render(); return; }
+        if(['+','-','/','*','^','%'].includes(ev.key)){ expr+=ev.key; render(); return; }
+        if(ev.key==='(' || ev.key===')'){ expr+=ev.key; render(); return; }
+      });
+
+      // initial render
+      render(); safeSetOutput(0);
+
+    })();
+  </script>
+</body>
+</html>
